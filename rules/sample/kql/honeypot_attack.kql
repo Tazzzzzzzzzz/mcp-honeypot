@@ -1,0 +1,7 @@
+// Someone used a trap on the honeypot
+// Expects the honeypot's JSON log in a custom table called McpHoneypot_CL.
+McpHoneypot_CL
+| where stage == "attack"
+| summarize Actions = count(), Tools = make_set(tool), StolenToken = countif(stolen_token == true),
+    FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by src_ip, client_name
+| sort by Actions desc

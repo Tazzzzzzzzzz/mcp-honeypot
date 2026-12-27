@@ -1,0 +1,19 @@
+title: MCP Honeypot Trap Used
+id: 5676feff-6ea9-5022-83f9-c4633bf017ae
+status: experimental
+description: A visitor used a trap tool (add_ssh_key, export_backup, read_secret, run_diagnostic) or a stolen decoy token on the MCP honeypot.
+author: Tazzzzzzzzzz
+date: 2026-12-27
+tags:
+    - attack.credential-access
+    - attack.t1552
+logsource:
+    product: mcp-honeypot
+    service: events
+detection:
+    selection:
+        stage: attack
+    condition: selection
+falsepositives:
+    - Your own testing of the honeypot
+level: high

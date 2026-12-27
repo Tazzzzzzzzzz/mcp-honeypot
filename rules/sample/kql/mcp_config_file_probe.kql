@@ -1,0 +1,8 @@
+// Requests for MCP client config files on your real web servers
+// A 200 matters most: the file was there, so rotate every token inside it.
+let paths = dynamic(["/.amazonq/mcp.json", "/.claude/mcp.json", "/.cursor/mcp.json", "/.cursor/mcp_config.json", "/.junie/mcp.json", "/.mcp.json", "/.mcp/config.json", "/.vscode/mcp.json", "/.windsurf/mcp.json", "/mcp.json", "/mcp_config.json"]);
+W3CIISLog
+| where csUriStem in~ (paths)
+| summarize Requests = count(), Files = make_set(csUriStem), Exposed = countif(scStatus == "200"),
+    FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by cIP, csUserAgent, sSiteName
+| sort by Exposed desc, Requests desc

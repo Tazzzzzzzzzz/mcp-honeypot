@@ -1,0 +1,1 @@
+where(stage=attack) groupby(src_ip) calculate(count)

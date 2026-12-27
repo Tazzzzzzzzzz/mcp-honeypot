@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.env
+
+# Never commit real captures, the deployment secret or rules built from it
+data/
+*.jsonl
+*.jsonl.*
+honeypot.secret
+my-rules/
+blocklist.*

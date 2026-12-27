@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-honeypot"
+version = "0.1.0"
+description = "A decoy MCP server that tells AI agents, scripts and humans apart, and blocks the ones that attack it"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyyaml>=6", "pysigma>=0.11", "mcp>=2.3"]
+
+[project.scripts]
+mcp-honeypot = "mcphoneypot.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mcphoneypot*"]

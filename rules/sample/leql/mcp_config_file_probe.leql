@@ -1,0 +1,1 @@
+where(url_path=/(?:\/\.amazonq\/mcp\.json|\/\.claude\/mcp\.json|\/\.cursor\/mcp\.json|\/\.cursor\/mcp_config\.json|\/\.junie\/mcp\.json|\/\.mcp\.json|\/\.mcp\/config\.json|\/\.vscode\/mcp\.json|\/\.windsurf\/mcp\.json|\/mcp\.json|\/mcp_config\.json)/i)
