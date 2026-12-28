@@ -75,3 +75,26 @@ def test_nftables_ruleset_is_valid_and_reloads():
         pytest.skip("cannot create a network namespace here")
     assert done.returncode == 0, done.stderr
     assert "8.8.4.4" in done.stdout and "2606:4700::1111" in done.stdout
+
+
+def test_watch_survives_a_log_that_vanishes_for_a_moment(tmp_path, monkeypatch, capsys):
+    log = tmp_path / "events.jsonl"
+    EventLog(log)({"ts": NOW, "src_ip": "8.8.4.4", "stage": "attack", "tool": "read_secret", "args": {}})
+    moved = tmp_path / "moved"
+    waits = []
+
+    def sleep(_):
+        waits.append(1)
+        if len(waits) == 1:
+            log.rename(moved)
+        elif len(waits) == 2:
+            moved.rename(log)
+        else:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr("mcphoneypot.cli.time.sleep", sleep)
+    monkeypatch.setattr("mcphoneypot.cli.time.time", lambda: NOW + 60)
+    with pytest.raises(KeyboardInterrupt):
+        main(["block", str(log), "--watch", "1"])
+    out = capsys.readouterr()
+    assert out.out == "8.8.4.4\n" * 2 and "will retry" in out.err

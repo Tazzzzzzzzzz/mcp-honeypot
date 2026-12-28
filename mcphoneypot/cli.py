@@ -97,27 +97,36 @@ def cmd_block(args) -> int:
         return 2
     # Whoever is running this over SSH must not lock themselves out.
     allow += networks(os.environ.get("SSH_CONNECTION", "").split()[:1])
-    while True:
-        now = time.time()
-        decision = block.decide(sessions(read_events(args.log)), allow, now, args.hours)
-        for ip, why in decision.spared.items():
-            print(f"not blocking {safe(ip)}: {why}", file=sys.stderr)
-        if args.apply:
-            block.apply_nftables(block.as_nftables(decision.blocks, now))
-            print(f"{iso(now)} {len(decision.blocks)} sources blocked", file=sys.stderr, flush=True)
-        else:
-            text = block.FORMATS[args.format](decision.blocks, now)
-            if args.out:
-                partial = args.out.with_name(args.out.name + ".tmp")
-                partial.write_text(text)
-                partial.replace(args.out)  # readers never see a half-written list
-            else:
-                sys.stdout.write(text)
-        if args.format == "defender" and len(decision.blocks) > block.DEFENDER_BATCH:
-            print(f"Only the latest {block.DEFENDER_BATCH} were written, Defender's limit.", file=sys.stderr)
-        if not args.watch:
-            return 0
+    _block_once(args, allow)
+    while args.watch:
         time.sleep(args.watch)
+        try:
+            _block_once(args, allow)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            # The log can vanish for a moment while it rotates. Stopping here would let
+            # every block run out, so report the problem and try again next time.
+            print(f"error, will retry: {exc}", file=sys.stderr, flush=True)
+    return 0
+
+
+def _block_once(args, allow) -> None:
+    now = time.time()
+    decision = block.decide(sessions(read_events(args.log)), allow, now, args.hours)
+    for ip, why in decision.spared.items():
+        print(f"not blocking {safe(ip)}: {why}", file=sys.stderr)
+    if args.apply:
+        block.apply_nftables(block.as_nftables(decision.blocks, now))
+        print(f"{iso(now)} {len(decision.blocks)} sources blocked", file=sys.stderr, flush=True)
+    else:
+        text = block.FORMATS[args.format](decision.blocks, now)
+        if args.out:
+            partial = args.out.with_name(args.out.name + ".tmp")
+            partial.write_text(text)
+            partial.replace(args.out)  # readers never see a half-written list
+        else:
+            sys.stdout.write(text)
+    if args.format == "defender" and len(decision.blocks) > block.DEFENDER_BATCH:
+        print(f"Only the latest {block.DEFENDER_BATCH} were written, Defender's limit.", file=sys.stderr)
 
 
 def cmd_trace(args) -> int:
