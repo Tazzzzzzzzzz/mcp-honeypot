@@ -430,9 +430,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(400, "Bad Request")
         if length > MAX_BODY:
             return self.send_error(413, "Request Entity Too Large")
-        ip = client_ip(
-            self.client_address[0], self.headers.get("X-Forwarded-For"), self.server.trusted_proxies
-        )
+        # Some proxies add their own X-Forwarded-For line instead of extending the visitor's.
+        # Join every line in order, or a forged first one would be believed.
+        forwarded = ",".join(self.headers.get_all("X-Forwarded-For", []))
+        ip = client_ip(self.client_address[0], forwarded, self.server.trusted_proxies)
         app = self.server.app
         over = self.server.rate_limit.hit(ip, app.clock())
         if over:

@@ -2,12 +2,13 @@ import http.client
 import ipaddress
 import json
 import socket
+import threading
 
 import pytest
 
 from mcphoneypot.decoys import SECRET_PATHS, Decoys
 from mcphoneypot.events import read_events
-from mcphoneypot.server import MAX_BODY, client_ip
+from mcphoneypot.server import MAX_BODY, App, Server, client_ip
 
 PATH = SECRET_PATHS[0]
 
@@ -100,6 +101,23 @@ def test_http_layer(live):
     assert request(port, "POST", "/mcp", b"", {"Content-Length": str(MAX_BODY + 1)})[0].status == 413
     assert request(port, "POST", "/mcp", b"", {"Content-Length": "-5"})[0].status == 400
     assert [e["path"] for e in read_events(log)] == ["/nope", "/mcp", "/.mcp.json"]
+
+
+def test_forged_forwarded_line_does_not_frame_someone_else(decoys):
+    events = []
+    server = Server(("127.0.0.1", 0), App(decoys, events.append), [ipaddress.ip_network("127.0.0.0/8")])
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with socket.create_connection(server.server_address, timeout=5) as raw:
+            # The visitor sent the first line, the proxy added the second.
+            raw.sendall(b"GET /x HTTP/1.1\r\nHost: h\r\nConnection: close\r\n"
+                        b"X-Forwarded-For: 1.1.1.1\r\nX-Forwarded-For: 8.8.4.4\r\n\r\n")
+            while raw.recv(4096):
+                pass
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert [e["src_ip"] for e in events] == ["8.8.4.4"]
 
 
 def test_error_pages_do_not_reveal_python(live):
