@@ -149,7 +149,7 @@ win is feeding the list to the firewalls in front of your real systems.
   `sudo nft delete table inet mcp_honeypot`.
 
 A blocked address may be a shared VPN or mobile exit with innocent users behind it. That's why
-blocks are short. [ip-triage-agent](https://github.com/Tazzzzzzzzzz/ip-triage-agent) can tell
+blocks are short. [ip-triage-agent](https://github.com/tazbeel/ip-triage-agent) can tell
 you what kind of address it is.
 
 ## Detections
@@ -178,7 +178,7 @@ To find who a credential was given to: `mcp-honeypot trace VALUE data/events.jso
 - Attacker text is length-limited, stored as escaped JSON and cleaned before printing, so it
   can't forge log lines or send terminal codes. **It is still attacker text.** If an AI agent
   reads this log it can be prompt-injected, which is what
-  [trust-no-log](https://github.com/Tazzzzzzzzzz/trust-no-log) is about.
+  [trust-no-log](https://github.com/tazbeel/trust-no-log) is about.
 - The reading challenge is a harmless puzzle. The honeypot never tries to hijack or attack the
   visitor's AI.
 - Body size, connections, request rate and log size are all capped.

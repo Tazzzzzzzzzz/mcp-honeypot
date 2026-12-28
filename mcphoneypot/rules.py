@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .decoys import BAIT_FILES, TRAP_TOOLS
 
-AUTHOR = "Tazzzzzzzzzz"
+AUTHOR = "tazbeel"
 DATE = "2026-12-27"
 NAMESPACE = uuid.UUID("6f1f0f3e-6c0a-4a53-9d53-0d2f4b1f9a11")
 

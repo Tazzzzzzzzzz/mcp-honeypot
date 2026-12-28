@@ -2,7 +2,7 @@ title: MCP Client Config File Probe
 id: 489c2d72-7b84-5ef3-bd07-f72f038d248a
 status: experimental
 description: A web client asked for an MCP client configuration file, which often holds tokens.
-author: Tazzzzzzzzzz
+author: tazbeel
 date: 2026-12-27
 tags:
     - attack.reconnaissance
