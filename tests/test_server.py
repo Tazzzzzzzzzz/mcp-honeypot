@@ -68,6 +68,13 @@ def test_hostile_bodies_get_a_reply_and_a_loggable_event(bench, body):
     assert len(json.dumps(bench.events[-1])) < 20000
 
 
+def test_nan_arguments_still_log_as_strict_json(bench):
+    bench.http("POST", "/mcp", b'{"id": 1, "method": "tools/call", "params": '
+               b'{"name": "read_secret", "arguments": {"path": NaN, "x": [1e999]}}}')
+    json.dumps(bench.events[-1], allow_nan=False)
+    assert bench.events[-1]["args"] == {"path": "[nan]", "x": ["[inf]"]}
+
+
 def test_unsupported_version_lists_what_is_supported(bench):
     reply = bench.rpc("tools/list", {"_meta": {"io.modelcontextprotocol/protocolVersion": "2030-01-01"}})
     assert reply["error"]["code"] == -32022

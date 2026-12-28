@@ -8,6 +8,7 @@ as ASCII-escaped JSON (so a newline cannot forge a second event), and must go th
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import threading
@@ -34,6 +35,8 @@ def clip(value, limit: int = 2000, depth: int = 4):
         return "[too deep]" if depth == 0 else [clip(v, limit, depth - 1) for v in value[:20]]
     if isinstance(value, int) and not isinstance(value, bool) and abs(value) > 2**63:
         return "[huge number]"
+    if isinstance(value, float) and not math.isfinite(value):
+        return f"[{value}]"  # a bare NaN or Infinity is not JSON, so a SIEM would drop the event
     return value
 
 
